@@ -46,3 +46,6 @@ Use '-show verbose' for more details.
 # Test extract mode. Due to the size of the blob even for smallest programs, we
 # directly compare its output to a target vuln_blob.json file.
 $ govulncheck-cmp -mode=extract ${moddir}/vuln/vuln_dont_run_me ${testdir}/extract/vuln.blob
+
+# Test that the binary is looked up in the directory of the -C flag.
+$ govulncheck-cmp -C ${moddir}/vuln -mode=extract vuln_dont_run_me ${testdir}/extract/vuln.blob

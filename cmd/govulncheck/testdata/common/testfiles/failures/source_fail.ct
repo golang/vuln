@@ -10,6 +10,17 @@ Did you mean to run govulncheck with -mode=binary?
 For details, run govulncheck -h.
 
 #####
+# Test of handing a binary in the directory of the -C flag to source mode
+$ govulncheck -C ${moddir}/vuln vuln_dont_run_me --> FAIL 2
+govulncheck: myfile is a file.
+
+By default, govulncheck runs source analysis on Go modules.
+
+Did you mean to run govulncheck with -mode=binary?
+
+For details, run govulncheck -h.
+
+#####
 # Test of handing an invalid package pattern to source mode
 $ govulncheck -C ${moddir}/vuln blah --> FAIL 1
 govulncheck: loading packages: 
