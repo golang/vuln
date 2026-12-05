@@ -32,7 +32,7 @@ type header struct {
 func runExtract(cfg *config, out io.Writer) (err error) {
 	defer derrors.Wrap(&err, "govulncheck")
 
-	bin, err := createBin(cfg.patterns[0])
+	bin, err := createBin(cfg.inDir(cfg.patterns[0]))
 	if err != nil {
 		return err
 	}
