@@ -23,7 +23,7 @@ import (
 func runBinary(ctx context.Context, handler govulncheck.Handler, cfg *config, client *client.Client) (err error) {
 	defer derrors.Wrap(&err, "govulncheck")
 
-	bin, err := createBin(cfg.patterns[0])
+	bin, err := createBin(cfg.inDir(cfg.patterns[0]))
 	if err != nil {
 		return err
 	}

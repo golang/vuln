@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"golang.org/x/tools/go/buildutil"
@@ -110,7 +111,7 @@ func validateConfig(cfg *config, json bool) error {
 
 	switch cfg.ScanMode {
 	case govulncheck.ScanModeSource:
-		if len(cfg.patterns) == 1 && isFile(cfg.patterns[0]) {
+		if len(cfg.patterns) == 1 && isFile(cfg.inDir(cfg.patterns[0])) {
 			return fmt.Errorf("%q is a file.\n\n%v", cfg.patterns[0], errNoBinaryFlag)
 		}
 		if cfg.ScanLevel == govulncheck.ScanLevelModule && len(cfg.patterns) != 0 {
@@ -126,7 +127,7 @@ func validateConfig(cfg *config, json bool) error {
 		if len(cfg.patterns) != 1 {
 			return fmt.Errorf("only 1 binary can be analyzed at a time")
 		}
-		if !isFile(cfg.patterns[0]) {
+		if !isFile(cfg.inDir(cfg.patterns[0])) {
 			return fmt.Errorf("%q is not a file", cfg.patterns[0])
 		}
 	case govulncheck.ScanModeExtract:
@@ -142,7 +143,7 @@ func validateConfig(cfg *config, json bool) error {
 		if cfg.format == formatJSON {
 			return fmt.Errorf("the json format must be off in extract mode")
 		}
-		if !isFile(cfg.patterns[0]) {
+		if !isFile(cfg.inDir(cfg.patterns[0])) {
 			return fmt.Errorf("%q is not a file (source extraction is not supported)", cfg.patterns[0])
 		}
 	case govulncheck.ScanModeConvert:
@@ -177,6 +178,16 @@ func validateConfig(cfg *config, json bool) error {
 		}
 	}
 	return nil
+}
+
+// inDir returns the path of file as seen from the directory of the -C flag.
+func (cfg *config) inDir(file string) string {
+	// An absolute path is not relative to the directory, and neither is
+	// a path with only a volume name or only a leading separator on Windows.
+	if cfg.dir == "" || filepath.VolumeName(file) != "" || file != "" && os.IsPathSeparator(file[0]) {
+		return file
+	}
+	return filepath.Join(filepath.FromSlash(cfg.dir), file)
 }
 
 func isFile(path string) bool {
