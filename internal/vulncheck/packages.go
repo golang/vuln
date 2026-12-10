@@ -172,11 +172,16 @@ func (g *PackageGraph) findModule(pkgPath string) *packages.Module {
 	if IsStdPackage(pkgPath) {
 		return g.GetModule(internal.GoStdModulePath)
 	}
+	var best *packages.Module
 	for _, m := range g.modules {
-		//TODO: not first match, best match...
 		if pkgPath == m.Path || strings.HasPrefix(pkgPath, m.Path+"/") {
-			return m
+			if best == nil || len(m.Path) > len(best.Path) {
+				best = m
+			}
 		}
+	}
+	if best != nil {
+		return best
 	}
 	return g.GetModule(internal.UnknownModulePath)
 }
