@@ -127,8 +127,10 @@ func affectingVulnerabilities(vulns []*ModVulns, os, arch string) affectingVulns
 	var filtered affectingVulns
 	for _, mod := range vulns {
 		module := mod.Module
+		modPath := module.Path
 		modVersion := module.Version
 		if module.Replace != nil {
+			modPath = module.Replace.Path
 			modVersion = module.Replace.Version
 		}
 		// TODO(https://golang.org/issues/49264): if modVersion == "", try vcs?
@@ -147,7 +149,7 @@ func affectingVulnerabilities(vulns []*ModVulns, os, arch string) affectingVulns
 				// information out as it might lead to incorrect results:
 				// Computing a latest fix could consider versions of these
 				// different packages.
-				if a.Module.Path != module.Path {
+				if a.Module.Path != modPath {
 					continue
 				}
 				if !affected(modVersion, a) {
@@ -263,9 +265,16 @@ func (aff affectingVulns) moduleVulns(module, importPath string) *ModVulns {
 // If module is unknown, ForPackage will resolve it as the most specific
 // prefix of importPath.
 func (aff affectingVulns) ForPackage(module, importPath string) []*osv.Entry {
+	vulns, _ := aff.forPackage(module, importPath)
+	return vulns
+}
+
+// forPackage also returns the package path used by the vulnerability database,
+// which can differ from importPath when the module is replaced.
+func (aff affectingVulns) forPackage(module, importPath string) ([]*osv.Entry, string) {
 	mod := aff.moduleVulns(module, importPath)
 	if mod == nil {
-		return nil
+		return nil, importPath
 	}
 
 	if mod.Module.Replace != nil {
@@ -291,12 +300,12 @@ Vuln:
 			}
 		}
 	}
-	return packageVulns
+	return packageVulns, importPath
 }
 
 // ForSymbol returns vulnerabilities for symbol in aff.ForPackage(module, importPath).
 func (aff affectingVulns) ForSymbol(module, importPath, symbol string) []*osv.Entry {
-	vulns := aff.ForPackage(module, importPath)
+	vulns, importPath := aff.forPackage(module, importPath)
 	if vulns == nil {
 		return nil
 	}
