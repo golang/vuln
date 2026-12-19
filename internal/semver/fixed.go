@@ -13,22 +13,27 @@ import "golang.org/x/vuln/internal/osv"
 func NonSupersededFix(ranges []osv.Range) string {
 	var latestFixed string
 	for _, r := range ranges {
-		if r.Type == "SEMVER" {
-			for _, e := range r.Events {
-				fixed := e.Fixed
-				if fixed != "" && Less(latestFixed, fixed) {
-					latestFixed = fixed
-				}
+		if r.Type != "SEMVER" {
+			continue
+		}
+		for _, e := range r.Events {
+			fixed := e.Fixed
+			if fixed != "" && Less(latestFixed, fixed) {
+				latestFixed = fixed
 			}
+		}
+	}
 
-			// If the vulnerability was re-introduced after the latest fix
-			// we found, there is no latest fix for this range.
-			for _, e := range r.Events {
-				introduced := e.Introduced
-				if introduced != "" && introduced != "0" && Less(latestFixed, introduced) {
-					latestFixed = ""
-					break
-				}
+	// If the vulnerability was introduced after the latest fix,
+	// in any of the ranges, there is no non-superseded fix.
+	for _, r := range ranges {
+		if r.Type != "SEMVER" {
+			continue
+		}
+		for _, e := range r.Events {
+			introduced := e.Introduced
+			if introduced != "" && introduced != "0" && Less(latestFixed, introduced) {
+				return ""
 			}
 		}
 	}

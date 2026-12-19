@@ -107,6 +107,48 @@ func TestNonSupersededFix(t *testing.T) {
 			want: "0.2.0",
 		},
 		{
+			name: "unfixed range before fixed range",
+			ranges: []osv.Range{
+				{
+					Type:   osv.RangeTypeSemver,
+					Events: []osv.RangeEvent{{Introduced: "2.0.0"}},
+				},
+				{
+					Type:   osv.RangeTypeSemver,
+					Events: []osv.RangeEvent{{Introduced: "1.0.0"}, {Fixed: "1.2.3"}},
+				},
+			},
+			want: "",
+		},
+		{
+			name: "unfixed range after fixed range",
+			ranges: []osv.Range{
+				{
+					Type:   osv.RangeTypeSemver,
+					Events: []osv.RangeEvent{{Introduced: "1.0.0"}, {Fixed: "1.2.3"}},
+				},
+				{
+					Type:   osv.RangeTypeSemver,
+					Events: []osv.RangeEvent{{Introduced: "2.0.0"}},
+				},
+			},
+			want: "",
+		},
+		{
+			name: "earlier introduction in another range",
+			ranges: []osv.Range{
+				{
+					Type:   osv.RangeTypeSemver,
+					Events: []osv.RangeEvent{{Introduced: "0"}, {Fixed: "1.2.3"}},
+				},
+				{
+					Type:   osv.RangeTypeSemver,
+					Events: []osv.RangeEvent{{Introduced: "1.0.0"}, {Fixed: "1.1.0"}},
+				},
+			},
+			want: "1.2.3",
+		},
+		{
 			name: "pseudoversion",
 			ranges: []osv.Range{{
 				Type: osv.RangeTypeSemver,
